@@ -13,3 +13,11 @@
   - Reset menghapus seluruh filter; harga produk promo memakai harga promo untuk pencocokan.
   - File: `lib/providers/search_provider.dart`, `lib/screens/search/search_screen.dart`, `lib/screens/search/filter_screen.dart`, `test/search_test.dart`.
 * Verifikasi Mahasiswa: [diisi mahasiswa setelah cek di HP & paham kodenya]
+
+## 2026-12-18 | T11 - Favorit dan tombol love
+* Prompt Asli: lanjutkan t11
+* Tindakan Agen:
+  - Mengaktifkan load/toggle favorit melalui FavoriteProvider dan repository dummy, termasuk loading, kosong, gagal, serta pesan kegagalan aksi.
+  - Menambahkan tombol love pada UmkmCard dan akses route Favorit dari AppBar Pencarian.
+  - File: `lib/providers/favorite_provider.dart`, `lib/screens/favorite/favorite_screen.dart`, `lib/screens/search/search_screen.dart`, `lib/widgets/umkm_card.dart`, `test/search_test.dart`, `test/favorite_test.dart`.
+* Verifikasi Mahasiswa: [diisi mahasiswa setelah cek di HP & paham kodenya]

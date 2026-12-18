@@ -5,6 +5,7 @@ import '../../core/app_constants.dart';
 import '../../core/app_routes.dart';
 import '../../models/search_filter.dart';
 import '../../models/umkm.dart';
+import '../../providers/favorite_provider.dart';
 import '../../providers/search_provider.dart';
 import '../../widgets/state_views.dart';
 import '../../widgets/umkm_card.dart';
@@ -20,19 +21,26 @@ class _SearchScreenState extends State<SearchScreen> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback(
-      (_) => context.read<SearchProvider>().loadInitial(),
-    );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<SearchProvider>().loadInitial();
+      context.read<FavoriteProvider>().loadFavorites();
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<SearchProvider>();
+    final favoriteProvider = context.watch<FavoriteProvider>();
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Pencarian'),
         actions: [
+          IconButton(
+            tooltip: 'Favorit',
+            icon: const Icon(Icons.favorite_border),
+            onPressed: () => Navigator.pushNamed(context, AppRoutes.favorites),
+          ),
           IconButton(
             tooltip: 'Filter pencarian',
             icon: const Icon(Icons.filter_list),
@@ -68,6 +76,7 @@ class _SearchScreenState extends State<SearchScreen> {
               provider.results,
               provider.search,
               provider.regency,
+              favoriteProvider,
             ),
           ),
         ],
@@ -90,6 +99,7 @@ class _SearchScreenState extends State<SearchScreen> {
     List<Umkm> results,
     Future<void> Function(String) retrySearch,
     String regency,
+    FavoriteProvider favoriteProvider,
   ) {
     if (isLoading) return const LoadingView();
     if (errorMessage != null) {
@@ -115,8 +125,26 @@ class _SearchScreenState extends State<SearchScreen> {
             AppRoutes.umkmDetail,
             arguments: umkm.id,
           ),
+          isFavorite: favoriteProvider.isFavorite(umkm.id),
+          onFavoriteTap: () =>
+              _toggleFavorite(context, favoriteProvider, umkm.id),
         );
       },
     );
+  }
+
+  Future<void> _toggleFavorite(
+    BuildContext context,
+    FavoriteProvider provider,
+    String umkmId,
+  ) async {
+    final success = await provider.toggleFavorite(umkmId);
+    if (!success && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(provider.errorMessage ?? 'Favorit gagal diperbarui'),
+        ),
+      );
+    }
   }
 }

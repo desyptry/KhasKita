@@ -4,10 +4,18 @@ import '../models/product.dart';
 import '../models/umkm.dart';
 
 class UmkmCard extends StatelessWidget {
-  const UmkmCard({super.key, required this.umkm, required this.onTap});
+  const UmkmCard({
+    super.key,
+    required this.umkm,
+    required this.onTap,
+    required this.isFavorite,
+    required this.onFavoriteTap,
+  });
 
   final Umkm umkm;
   final VoidCallback onTap;
+  final bool isFavorite;
+  final VoidCallback? onFavoriteTap;
 
   @override
   Widget build(BuildContext context) {
@@ -42,12 +50,33 @@ class UmkmCard extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
               Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.star, color: Colors.amber, size: 18),
-                  Text(umkm.avgRating.toStringAsFixed(1)),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.star, color: Colors.amber, size: 18),
+                      const SizedBox(width: 4),
+                      Text(umkm.avgRating.toStringAsFixed(1)),
+                    ],
+                  ),
+                  IconButton(
+                    tooltip: isFavorite
+                        ? 'Hapus dari favorit'
+                        : 'Tambahkan ke favorit',
+                    onPressed: onFavoriteTap,
+                    visualDensity: VisualDensity.compact,
+                    constraints: const BoxConstraints(
+                      minWidth: 40,
+                      minHeight: 40,
+                    ),
+                    padding: EdgeInsets.zero,
+                    icon: Icon(
+                      isFavorite ? Icons.favorite : Icons.favorite_border,
+                      color: isFavorite ? Colors.red : null,
+                    ),
+                  ),
                 ],
               ),
             ],

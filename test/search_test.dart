@@ -4,18 +4,28 @@ import 'package:khaskita/core/app_routes.dart';
 import 'package:khaskita/models/product.dart';
 import 'package:khaskita/models/search_filter.dart';
 import 'package:khaskita/models/umkm.dart';
+import 'package:khaskita/providers/favorite_provider.dart';
 import 'package:khaskita/providers/search_provider.dart';
+import 'package:khaskita/repositories/fake/fake_favorite_repository.dart';
 import 'package:khaskita/repositories/fake/fake_umkm_repository.dart';
 import 'package:khaskita/repositories/umkm_repository.dart';
 import 'package:khaskita/screens/detail/detail_screen.dart';
+import 'package:khaskita/screens/favorite/favorite_screen.dart';
 import 'package:khaskita/screens/search/filter_screen.dart';
 import 'package:khaskita/screens/search/search_screen.dart';
 import 'package:provider/provider.dart';
 
 void main() {
   Widget buildSearchApp({UmkmRepository? repository}) {
-    return ChangeNotifierProvider(
-      create: (_) => SearchProvider(repository ?? FakeUmkmRepository()),
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(
+          create: (_) => SearchProvider(repository ?? FakeUmkmRepository()),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => FavoriteProvider(FakeFavoriteRepository()),
+        ),
+      ],
       child: MaterialApp(
         home: const SearchScreen(),
         onGenerateRoute: (settings) {
@@ -27,6 +37,9 @@ void main() {
           }
           if (settings.name == AppRoutes.searchFilter) {
             return MaterialPageRoute(builder: (_) => const FilterScreen());
+          }
+          if (settings.name == AppRoutes.favorites) {
+            return MaterialPageRoute(builder: (_) => const FavoriteScreen());
           }
           return null;
         },

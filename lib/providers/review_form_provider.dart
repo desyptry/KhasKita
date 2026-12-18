@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../core/app_exception.dart';
 import '../repositories/review_repository.dart';
 
 class ReviewFormProvider extends ChangeNotifier {
@@ -12,6 +14,20 @@ class ReviewFormProvider extends ChangeNotifier {
     required String umkmId,
     required int rating,
     required String comment,
-  }) async =>
-      true;
+  }) async {
+    isLoading = true;
+    errorMessage = null;
+    notifyListeners();
+
+    try {
+      await _repo.addReview(umkmId: umkmId, rating: rating, comment: comment);
+      return true;
+    } catch (e) {
+      errorMessage = e is AppException ? e.message : 'Terjadi kesalahan';
+      return false;
+    } finally {
+      isLoading = false;
+      notifyListeners();
+    }
+  }
 }

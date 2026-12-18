@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../core/app_exception.dart';
 import '../models/product.dart';
 import '../models/umkm.dart';
 import '../repositories/product_repository.dart';
@@ -17,7 +19,35 @@ class HomeProvider extends ChangeNotifier {
   List<Umkm> recommended = [];
   List<Product> promos = [];
 
-  Future<void> loadHome() async {}
+  Future<void> loadHome() async {
+    await _loadData(detectLocation: true);
+  }
 
-  Future<void> changeRegency(String newRegency) async {}
+  Future<void> changeRegency(String newRegency) async {
+    regency = newRegency;
+    await _loadData(detectLocation: false);
+  }
+
+  Future<void> _loadData({required bool detectLocation}) async {
+    isLoading = true;
+    errorMessage = null;
+    recommended = [];
+    promos = [];
+    notifyListeners();
+
+    try {
+      if (detectLocation) {
+        regency = await _locationService.getCurrentRegency();
+      }
+      final loadedRecommended = await _umkmRepo.getRecommendedUmkm(regency);
+      final loadedPromos = await _productRepo.getPromoProducts(regency);
+      recommended = loadedRecommended;
+      promos = loadedPromos;
+    } catch (e) {
+      errorMessage = e is AppException ? e.message : 'Terjadi kesalahan';
+    }
+
+    isLoading = false;
+    notifyListeners();
+  }
 }

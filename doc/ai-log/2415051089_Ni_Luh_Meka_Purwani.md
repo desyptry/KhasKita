@@ -27,3 +27,12 @@
   Melengkapi pemuatan review dengan state loading/error dan daftar review berisi nama UMKM, komentar, rating, serta tanggal. File: `lib/providers/my_review_provider.dart`, `lib/screens/my_review/my_review_screen.dart`.
 * Verifikasi Mahasiswa:
   Diuji di emulator dengan user@demo.com: tab Review menampilkan 1 review milik sendiri (Pie Susu Buleleng, 5/5). Review milik user lain tidak muncul. Login owner@demo.com → kosong (EmptyView).
+
+## 2026-12-19 | T08 - Profil dan Tentang
+
+* Prompt Asli:
+  Baca doc/ARCHITECTURE.md bagian 4, 8, 9, lalu AGENTS.md. Kerjakan T08 di doc/TASKS.md: lengkapi lib/screens/profile/profile_screen.dart agar menampilkan AuthProvider.user (nama, email, role), tombol logout ke AppRoutes.login, dan menu ke halaman About (AppRoutes.about). Lengkapi about_screen.dart dengan NIM dan nama semua anggota. Hanya ubah file di lib/screens/profile/.
+* Tindakan Agen: 
+  Menampilkan profil, logout dengan navigasi ke Login setelah berhasil, serta informasi anggota tim pada halaman Tentang. File: `lib/screens/profile/profile_screen.dart`, `lib/screens/profile/about_screen.dart`.
+* Verifikasi Mahasiswa:
+  Diuji di emulator dengan user@demo.com: Profil menampilkan "Dina (Pengguna)", user@demo.com, Peran Pengguna. Tombol Keluar kembali ke halaman Login. Halaman Tentang Aplikasi menampilkan 5 NIM dan nama anggota. Alur dipahami: ProfileScreen → AuthProvider.user / logout → AppRoutes.about.

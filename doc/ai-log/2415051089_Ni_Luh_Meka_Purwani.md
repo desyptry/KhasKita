@@ -16,3 +16,7 @@
 * Verifikasi Mahasiswa:
   Diuji di Chrome (USE_DUMMY=true): GPS gagal → ErrorView + dropdown kabupaten manual. Pilih Buleleng → Rekomendasi "Pie Susu Buleleng" + Promo "Pie Susu Original" tampil. Pilih Denpasar/Bangli → EmptyView. Tap kartu → Detail. GPS asli di emulator belum diuji.
 
+* Verifikasi Mahasiswa (emulator):
+  Cold boot emulator, set lokasi Buleleng (-8.122, 115.088), izin lokasi Allow → Beranda menampilkan rekomendasi "Pie Susu Buleleng" dan promo "Pie Susu Original". GPS asli terbaca otomatis, tidak stuck loading.
+
+  

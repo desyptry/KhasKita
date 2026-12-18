@@ -37,7 +37,7 @@ import 'screens/shell/owner_shell.dart';
 import 'screens/shell/user_shell.dart';
 import 'services/location_service.dart';
 
-const bool useDummy = bool.fromEnvironment('USE_DUMMY', defaultValue: true);
+const bool useDummy = bool.fromEnvironment('USE_DUMMY');
 const String supabaseUrl = String.fromEnvironment('SUPABASE_URL');
 const String supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
 
@@ -99,6 +99,7 @@ class KhasKitaApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      debugShowCheckedModeBanner: false,
       title: 'KhasKita',
       theme: ThemeData(
         colorSchemeSeed: Colors.teal,

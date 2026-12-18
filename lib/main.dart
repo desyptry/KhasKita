@@ -23,7 +23,7 @@ import 'repositories/favorite_repository.dart';
 import 'repositories/product_repository.dart';
 import 'repositories/review_repository.dart';
 import 'repositories/umkm_repository.dart';
-// TODO(T02-T04): import repositories/supabase/... saat sudah dibuat
+import 'repositories/supabase/supabase_auth_repository.dart';
 import 'screens/auth/login_screen.dart';
 import 'screens/auth/register_screen.dart';
 import 'screens/dashboard/umkm_form_screen.dart';
@@ -36,6 +36,7 @@ import 'screens/search/filter_screen.dart';
 import 'screens/shell/owner_shell.dart';
 import 'screens/shell/user_shell.dart';
 import 'services/location_service.dart';
+import 'screens/auth/auth_gate.dart';
 
 const bool useDummy = bool.fromEnvironment('USE_DUMMY', defaultValue: true);
 const String supabaseUrl = String.fromEnvironment('SUPABASE_URL');
@@ -45,32 +46,34 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   if (!useDummy) {
-    await Supabase.initialize(
-      url: supabaseUrl,
-      anonKey: supabaseAnonKey,
-    );
+    await Supabase.initialize(url: supabaseUrl, anonKey: supabaseAnonKey);
+    debugPrint("URL=$supabaseUrl");
+    debugPrint("DUMMY=$useDummy");
     debugPrint("Supabase berhasil diinisialisasi");
   }
 
-  // TODO(T02-T04): ganti Fake* dengan Supabase* saat sudah tersedia
-  final AuthRepository authRepo =
-      useDummy ? FakeAuthRepository() : FakeAuthRepository();
-  final UmkmRepository umkmRepo =
-      useDummy ? FakeUmkmRepository() : FakeUmkmRepository();
-  final ProductRepository productRepo =
-      useDummy ? FakeProductRepository() : FakeProductRepository();
-  final ReviewRepository reviewRepo =
-      useDummy ? FakeReviewRepository() : FakeReviewRepository();
-  final FavoriteRepository favoriteRepo =
-      useDummy ? FakeFavoriteRepository() : FakeFavoriteRepository();
+  // TODO(T03-T04): ganti Fake* lainnya dengan Supabase* saat sudah tersedia
+  final AuthRepository authRepo = useDummy
+      ? FakeAuthRepository()
+      : SupabaseAuthRepository();
+  final UmkmRepository umkmRepo = useDummy
+      ? FakeUmkmRepository()
+      : FakeUmkmRepository();
+  final ProductRepository productRepo = useDummy
+      ? FakeProductRepository()
+      : FakeProductRepository();
+  final ReviewRepository reviewRepo = useDummy
+      ? FakeReviewRepository()
+      : FakeReviewRepository();
+  final FavoriteRepository favoriteRepo = useDummy
+      ? FakeFavoriteRepository()
+      : FakeFavoriteRepository();
   final LocationService locationService = LocationService();
 
   runApp(
     MultiProvider(
       providers: [
-        ChangeNotifierProvider(
-          create: (_) => AuthProvider(authRepo)
-        ),
+        ChangeNotifierProvider(create: (_) => AuthProvider(authRepo)),
         ChangeNotifierProvider(
           create: (_) => HomeProvider(umkmRepo, productRepo, locationService),
         ),
@@ -99,13 +102,12 @@ class KhasKitaApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      debugShowCheckedModeBanner: false,
       title: 'KhasKita',
-      theme: ThemeData(
-        colorSchemeSeed: Colors.teal,
-        useMaterial3: true,
-      ),
+      theme: ThemeData(colorSchemeSeed: Colors.teal, useMaterial3: true),
       // TODO(T02): cek sesi via AuthProvider.checkSession() sebelum tentukan route awal
-      initialRoute: AppRoutes.login,
+      // initialRoute: AppRoutes.login,
+      home: const AuthGate(),
       onGenerateRoute: (settings) {
         switch (settings.name) {
           case AppRoutes.login:

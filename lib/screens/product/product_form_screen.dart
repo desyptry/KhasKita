@@ -36,11 +36,13 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
     if (_initialized) return;
     _initialized = true;
 
+    // Ambil produk edit dari route, constructor, atau handoff provider.
     final routeArgument = ModalRoute.of(context)?.settings.arguments;
     final provider = context.read<ProductProvider>();
     _product =
         widget.product ??
         (routeArgument is Product ? routeArgument : provider.productToEdit);
+    // Bersihkan handoff dan isi field dengan data produk jika mode edit.
     provider.productToEdit = null;
     _nameController.text = _product?.name ?? '';
     _priceController.text = _product?.price.toString() ?? '';
@@ -51,12 +53,14 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
 
   @override
   void dispose() {
+    // Lepaskan controller ketika screen form ditutup.
     _nameController.dispose();
     _priceController.dispose();
     _promoPriceController.dispose();
     super.dispose();
   }
 
+  // Pilih foto dari kamera atau galeri lalu tampilkan pratinjaunya.
   Future<void> _pickImage(ImageSource source) async {
     try {
       final image = await _imagePicker.pickImage(
@@ -67,17 +71,20 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
 
       final bytes = await image.readAsBytes();
       if (!mounted) return;
+      // Simpan file terpilih dan byte gambar untuk pratinjau.
       setState(() {
         _selectedImage = image;
         _selectedImageBytes = bytes;
       });
     } catch (e) {
       if (!mounted) return;
+      // Tampilkan kegagalan pemilihan foto kepada pengguna.
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text('Gagal memilih foto: $e')));
     }
   }
 
+  // Pastikan harga asli diisi sebagai angka positif.
   String? _validatePrice(String? value) {
     final price = int.tryParse(value?.trim() ?? '');
     if (value == null || value.trim().isEmpty) {
@@ -88,6 +95,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
     return null;
   }
 
+  // Harga promo boleh kosong, tetapi jika diisi harus angka positif di bawah harga asli.
   String? _validatePromoPrice(String? value) {
     if (value == null || value.trim().isEmpty) return null;
 
@@ -102,9 +110,12 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
     return null;
   }
 
+  // Validasi field, bentuk Product, lalu minta provider menyimpannya.
   Future<void> _saveProduct() async {
+    // Hentikan penyimpanan jika ada field yang tidak valid.
     if (!_formKey.currentState!.validate()) return;
 
+    // Ambil state UMKM dan aksi simpan dari provider.
     final provider = context.read<ProductProvider>();
     final umkm = provider.myUmkm;
     if (_product == null && umkm == null) {
@@ -114,6 +125,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
       return;
     }
 
+    // Pertahankan identitas dan URL lama saat mengedit produk.
     final product = Product(
       id: _product?.id ?? '',
       umkmId: _product?.umkmId ?? umkm!.id,
@@ -127,6 +139,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
       isKhas: _isKhas,
     );
 
+    // Provider mengunggah foto (jika ada) dan memilih create atau update.
     final saved = await provider.saveProduct(
       product,
       imagePath: _selectedImage?.path,
@@ -134,8 +147,10 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
     if (!mounted) return;
 
     if (saved) {
+      // Beri tahu daftar barang bahwa penyimpanan berhasil.
       Navigator.pop(context, true);
     } else {
+      // Tampilkan pesan gagal yang disimpan provider.
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(provider.errorMessage ?? 'Barang gagal disimpan'),
@@ -144,6 +159,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
     }
   }
 
+  // Tampilkan foto baru, foto tersimpan, atau ikon pengganti.
   Widget _buildImagePreview() {
     if (_selectedImageBytes != null) {
       return Image.memory(
@@ -173,6 +189,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Dengarkan loading provider untuk menonaktifkan aksi selama penyimpanan.
     final provider = context.watch<ProductProvider>();
 
     return Scaffold(
@@ -249,6 +266,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
               contentPadding: EdgeInsets.zero,
               title: const Text('Tandai sebagai barang khas'),
               value: _isKhas,
+              // Perubahan centang memperbarui state barang khas.
               onChanged: provider.isLoading
                   ? null
                   : (value) => setState(() => _isKhas = value ?? false),

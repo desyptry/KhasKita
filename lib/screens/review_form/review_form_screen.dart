@@ -21,16 +21,20 @@ class _ReviewFormScreenState extends State<ReviewFormScreen> {
 
   @override
   void dispose() {
+    // Lepaskan controller komentar saat halaman ditutup.
     _commentController.dispose();
     super.dispose();
   }
 
+  // Validasi rating dan komentar, lalu kirim review melalui provider.
   Future<void> _submitReview() async {
+    // Tampilkan validasi rating jika pengguna belum memilih bintang.
     setState(() {
       _ratingError = _rating == null
           ? 'Pilih rating bintang terlebih dahulu'
           : null;
     });
+    // Jalankan validasi komentar sebelum mengirim ke provider.
     final isCommentValid = _formKey.currentState!.validate();
     if (_rating == null || !isCommentValid) return;
 
@@ -40,6 +44,7 @@ class _ReviewFormScreenState extends State<ReviewFormScreen> {
       return;
     }
 
+    // Ambil aksi submit dari provider, bukan memanggil repository dari screen.
     final provider = context.read<ReviewFormProvider>();
     final success = await provider.submitReview(
       umkmId: widget.umkmId,
@@ -49,8 +54,10 @@ class _ReviewFormScreenState extends State<ReviewFormScreen> {
     if (!mounted) return;
 
     if (success) {
+      // Kembalikan true agar pemanggil mengetahui review berhasil.
       Navigator.pop(context, true);
     } else {
+      // Tampilkan pesan error dari provider jika repository gagal.
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(provider.errorMessage ?? 'Review gagal dikirim'),
@@ -59,6 +66,7 @@ class _ReviewFormScreenState extends State<ReviewFormScreen> {
     }
   }
 
+  // Komentar wajib diisi dan minimal sepuluh karakter.
   String? _validateComment(String? value) {
     final comment = value?.trim() ?? '';
     if (comment.isEmpty) return 'Komentar wajib diisi';
@@ -68,6 +76,7 @@ class _ReviewFormScreenState extends State<ReviewFormScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Amati loading agar kontrol input dan tombol mengikuti status provider.
     final provider = context.watch<ReviewFormProvider>();
 
     return Scaffold(
@@ -96,6 +105,7 @@ class _ReviewFormScreenState extends State<ReviewFormScreen> {
                       onPressed: provider.isLoading
                           ? null
                           : () => setState(() {
+                              // Perbarui rating pilihan dan bersihkan errornya.
                               _rating = value;
                               _ratingError = null;
                             }),

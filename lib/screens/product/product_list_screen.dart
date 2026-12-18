@@ -19,20 +19,25 @@ class _ProductListScreenState extends State<ProductListScreen> {
   @override
   void initState() {
     super.initState();
+    // Muat barang setelah frame pertama agar Provider aman diakses.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _loadProducts();
     });
   }
 
+  // Minta provider memuat ulang barang dan selesaikan indikator awal.
   Future<void> _loadProducts() async {
     await context.read<ProductProvider>().loadProducts();
     if (mounted && _isInitialLoad) {
+      // Ubah state lokal setelah pemuatan pertama selesai.
       setState(() => _isInitialLoad = false);
     }
   }
 
+  // Buka form tambah/edit dan segarkan daftar setelah form berhasil.
   Future<void> _openProductForm(Product? product) async {
     final provider = context.read<ProductProvider>();
+    // Simpan pilihan untuk fallback karena route utama belum meneruskan argumen.
     provider.productToEdit = product;
 
     final changed = await Navigator.pushNamed<bool>(
@@ -42,12 +47,14 @@ class _ProductListScreenState extends State<ProductListScreen> {
     );
 
     if (!mounted) return;
+    // Bersihkan data handoff agar tidak terbawa ke form berikutnya.
     provider.productToEdit = null;
     if (changed == true) {
       await _loadProducts();
     }
   }
 
+  // Minta konfirmasi sebelum memanggil aksi hapus pada provider.
   Future<void> _confirmDelete(Product product) async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -68,6 +75,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
     );
     if (confirmed != true || !mounted) return;
 
+    // Provider menghapus barang dan menyimpan pesan jika terjadi kegagalan.
     final deleted = await context.read<ProductProvider>().deleteProduct(
       product.id,
     );
@@ -87,6 +95,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Dengarkan perubahan data dan status dari provider.
     final provider = context.watch<ProductProvider>();
 
     return Scaffold(

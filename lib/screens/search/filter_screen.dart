@@ -1,13 +1,171 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 
-class FilterScreen extends StatelessWidget {
+import '../../models/search_filter.dart';
+import '../../providers/search_provider.dart';
+
+class FilterScreen extends StatefulWidget {
   const FilterScreen({super.key});
+
+  @override
+  State<FilterScreen> createState() => _FilterScreenState();
+}
+
+class _FilterScreenState extends State<FilterScreen> {
+  final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _addressController;
+  late final TextEditingController _menuController;
+  late final TextEditingController _minPriceController;
+  late final TextEditingController _maxPriceController;
+  double? _minRating;
+
+  @override
+  void initState() {
+    super.initState();
+    final filter = context.read<SearchProvider>().filter;
+    _addressController = TextEditingController(text: filter.address ?? '');
+    _menuController = TextEditingController(text: filter.menu ?? '');
+    _minPriceController = TextEditingController(
+      text: filter.minPrice?.toString() ?? '',
+    );
+    _maxPriceController = TextEditingController(
+      text: filter.maxPrice?.toString() ?? '',
+    );
+    _minRating = filter.minRating;
+  }
+
+  @override
+  void dispose() {
+    _addressController.dispose();
+    _menuController.dispose();
+    _minPriceController.dispose();
+    _maxPriceController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Filter')),
-      body: const Center(child: Text('Filter (T10)')),
+      body: Form(
+        key: _formKey,
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            TextFormField(
+              key: const Key('filter-address'),
+              controller: _addressController,
+              decoration: const InputDecoration(
+                labelText: 'Alamat',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 16),
+            TextFormField(
+              key: const Key('filter-menu'),
+              controller: _menuController,
+              decoration: const InputDecoration(
+                labelText: 'Nama menu',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 16),
+            DropdownButtonFormField<double>(
+              key: const Key('filter-rating'),
+              initialValue: _minRating,
+              decoration: const InputDecoration(
+                labelText: 'Rating minimum',
+                border: OutlineInputBorder(),
+              ),
+              items: [
+                for (final rating in [1, 2, 3, 4, 5])
+                  DropdownMenuItem(
+                    value: rating.toDouble(),
+                    child: Text('${rating.toStringAsFixed(1)}+'),
+                  ),
+              ],
+              onChanged: (rating) => setState(() => _minRating = rating),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(
+                  child: TextFormField(
+                    key: const Key('filter-min-price'),
+                    controller: _minPriceController,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    decoration: const InputDecoration(
+                      labelText: 'Harga minimum',
+                      prefixText: 'Rp ',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: TextFormField(
+                    key: const Key('filter-max-price'),
+                    controller: _maxPriceController,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    validator: _validatePriceRange,
+                    decoration: const InputDecoration(
+                      labelText: 'Harga maksimum',
+                      prefixText: 'Rp ',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 24),
+            FilledButton(
+              onPressed: _applyFilter,
+              child: const Text('Terapkan filter'),
+            ),
+            TextButton.icon(
+              onPressed: _resetFilter,
+              icon: const Icon(Icons.restart_alt),
+              label: const Text('Reset filter'),
+            ),
+          ],
+        ),
+      ),
     );
+  }
+
+  String? _validatePriceRange(String? value) {
+    final minPrice = int.tryParse(_minPriceController.text);
+    final maxPrice = int.tryParse(value ?? '');
+    if (minPrice != null && maxPrice != null && minPrice > maxPrice) {
+      return 'Harga maksimum harus sama atau lebih besar';
+    }
+    return null;
+  }
+
+  void _applyFilter() {
+    if (!_formKey.currentState!.validate()) return;
+
+    Navigator.pop(
+      context,
+      SearchFilter(
+        address: _optionalText(_addressController.text),
+        menu: _optionalText(_menuController.text),
+        minRating: _minRating,
+        minPrice: int.tryParse(_minPriceController.text),
+        maxPrice: int.tryParse(_maxPriceController.text),
+      ),
+    );
+  }
+
+  void _resetFilter() {
+    Navigator.pop(context, const SearchFilter());
+  }
+
+  String? _optionalText(String text) {
+    final value = text.trim();
+    return value.isEmpty ? null : value;
   }
 }

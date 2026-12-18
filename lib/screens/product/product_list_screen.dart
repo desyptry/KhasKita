@@ -32,12 +32,18 @@ class _ProductListScreenState extends State<ProductListScreen> {
   }
 
   Future<void> _openProductForm(Product? product) async {
+    final provider = context.read<ProductProvider>();
+    provider.productToEdit = product;
+
     final changed = await Navigator.pushNamed<bool>(
       context,
       AppRoutes.productForm,
       arguments: product,
     );
-    if (changed == true && mounted) {
+
+    if (!mounted) return;
+    provider.productToEdit = null;
+    if (changed == true) {
       await _loadProducts();
     }
   }

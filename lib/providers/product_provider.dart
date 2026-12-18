@@ -15,6 +15,7 @@ class ProductProvider extends ChangeNotifier {
   String? errorMessage;
   Umkm? myUmkm;
   List<Product> products = [];
+  Product? productToEdit;
 
   Future<void> loadProducts() async {
     isLoading = true;

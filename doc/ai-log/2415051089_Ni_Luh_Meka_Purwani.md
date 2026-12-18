@@ -1,7 +1,7 @@
 ## 2026-12-18 | T06 - LocationService GPS
 
 * Prompt Asli:
-  "Baca doc/ARCHITECTURE.md bagian 6 dan 9, lalu AGENTS.md. Kerjakan T06 di doc/TASKS.md: ganti seluruh isi lib/services/location_service.dart dari dummy 'Buleleng' menjadi implementasi geolocator + geocoding sesuai kontrak LocationService.getCurrentRegency(). Validasi hasilnya harus salah satu AppConstants.regencies, lempar AppException jika GPS mati/izin ditolak/timeout/di luar daftar. Hanya ubah file location_service.dart dan catat ke doc/ai-log/2415051089.md."
+  Baca doc/ARCHITECTURE.md bagian 6 dan 9, lalu AGENTS.md. Kerjakan T06 di doc/TASKS.md: ganti seluruh isi lib/services/location_service.dart dari dummy 'Buleleng' menjadi implementasi geolocator + geocoding sesuai kontrak LocationService.getCurrentRegency(). Validasi hasilnya harus salah satu AppConstants.regencies, lempar AppException jika GPS mati/izin ditolak/timeout/di luar daftar. Hanya ubah file location_service.dart dan catat ke doc/ai-log/2415051089.md.
 * Tindakan Agen:
   Mengubah `lib/services/location_service.dart` (geolocator + geocoding), normalisasi nama kabupaten (Kabupaten/Kota/Regency/City), validasi ke `AppConstants.regencies`, lempar `AppException` untuk GPS mati, izin ditolak, timeout, dan lokasi di luar daftar. Menambah `geolocator` dan `geocoding` di `pubspec.yaml`.
 * Verifikasi Mahasiswa:
@@ -19,4 +19,11 @@
 * Verifikasi Mahasiswa (emulator):
   Cold boot emulator, set lokasi Buleleng (-8.122, 115.088), izin lokasi Allow → Beranda menampilkan rekomendasi "Pie Susu Buleleng" dan promo "Pie Susu Original". GPS asli terbaca otomatis, tidak stuck loading.
 
-  
+## 2026-12-19 | T07 - Review Saya
+
+* Prompt Asli:
+  Baca doc/ARCHITECTURE.md bagian 8 dan 9, lalu AGENTS.md. Kerjakan T07 di doc/TASKS.md: lengkapi MyReviewProvider dan lib/screens/my_review/ agar menampilkan review milik user login dengan loading/error/empty state, mengikuti pola bagian 9. Hanya ubah my_review_provider.dart dan folder my_review/. Catat ke ai-log.
+* Tindakan Agen:
+  Melengkapi pemuatan review dengan state loading/error dan daftar review berisi nama UMKM, komentar, rating, serta tanggal. File: `lib/providers/my_review_provider.dart`, `lib/screens/my_review/my_review_screen.dart`.
+* Verifikasi Mahasiswa:
+  Diuji di emulator dengan user@demo.com: tab Review menampilkan 1 review milik sendiri (Pie Susu Buleleng, 5/5). Review milik user lain tidak muncul. Login owner@demo.com → kosong (EmptyView).

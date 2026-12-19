@@ -9,14 +9,14 @@ class DummyData {
   static const AppUser demoUser = AppUser(
     id: 'user-1',
     name: 'Dina (Pengguna)',
-    email: 'user@demo.com',
+    email: 'user@gmail.com',
     role: UserRole.user,
   );
 
   static const AppUser demoOwner = AppUser(
     id: 'owner-1',
     name: 'Pak Made (Pemilik)',
-    email: 'owner@demo.com',
+    email: 'owner@gmail.com',
     role: UserRole.owner,
   );
 
@@ -82,7 +82,8 @@ class DummyData {
       umkmId: 'umkm-1',
       umkmName: 'Pie Susu Buleleng',
       userName: 'Dina (Pengguna)',
-      comment: 'Pie susunya renyah dan tidak terlalu manis, cocok untuk oleh-oleh.',
+      comment:
+          'Pie susunya renyah dan tidak terlalu manis, cocok untuk oleh-oleh.',
       rating: 5,
       createdAt: DateTime(2026, 12, 15),
     ),

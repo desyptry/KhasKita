@@ -13,14 +13,21 @@ import 'package:khaskita/screens/detail/detail_screen.dart';
 import 'package:khaskita/screens/favorite/favorite_screen.dart';
 import 'package:khaskita/screens/search/filter_screen.dart';
 import 'package:khaskita/screens/search/search_screen.dart';
+import 'package:khaskita/services/location_service.dart';
 import 'package:provider/provider.dart';
 
 void main() {
-  Widget buildSearchApp({UmkmRepository? repository}) {
+  Widget buildSearchApp({
+    UmkmRepository? repository,
+    LocationService? locationService,
+  }) {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(
-          create: (_) => SearchProvider(repository ?? FakeUmkmRepository()),
+          create: (_) => SearchProvider(
+            repository ?? FakeUmkmRepository(),
+            locationService: locationService,
+          ),
         ),
         ChangeNotifierProvider(
           create: (_) => FavoriteProvider(FakeFavoriteRepository()),
@@ -55,6 +62,7 @@ void main() {
 
     expect(find.text('Pie Susu Buleleng'), findsOneWidget);
     expect(find.text('Pie Susu Original'), findsOneWidget);
+    expect(find.text('Kopi Banyuatis'), findsOneWidget);
 
     await tester.tap(find.byType(DropdownButtonFormField<String>));
     await tester.pumpAndSettle();
@@ -63,6 +71,39 @@ void main() {
 
     expect(find.text('Kerajinan Ubud'), findsOneWidget);
     expect(find.text('Pie Susu Buleleng'), findsNothing);
+  });
+
+  testWidgets('seed dummy menyediakan UMKM dan beberapa produk per daerah', (
+    tester,
+  ) async {
+    await tester.pumpWidget(buildSearchApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(DropdownButtonFormField<String>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Bangli').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Kopi Kintamani'), findsOneWidget);
+    expect(find.text('Kopi Arabika Kintamani'), findsOneWidget);
+    expect(find.text('Kopi Robusta Bubuk'), findsOneWidget);
+    expect(find.text('Gula Aren'), findsOneWidget);
+
+    await tester.tap(find.byType(DropdownButtonFormField<String>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Denpasar').last);
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Belum ada UMKM barang khas di daerah ini'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byType(DropdownButtonFormField<String>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Jembrana').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Madu Hutan Jembrana'), findsOneWidget);
+    expect(find.text('Madu Hutan Bali'), findsOneWidget);
   });
 
   testWidgets('kartu UMKM membuka route detail menggunakan id UMKM', (
@@ -112,7 +153,7 @@ void main() {
 
     final searchContext = tester.element(find.byType(SearchScreen));
     final provider = Provider.of<SearchProvider>(searchContext, listen: false);
-    expect(provider.results, hasLength(5));
+    expect(provider.results, hasLength(7));
   });
 
   testWidgets('filter menolak harga minimum di atas maksimum', (tester) async {
@@ -131,6 +172,75 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Filter'), findsOneWidget);
+  });
+
+  testWidgets(
+    'pencarian kata kunci mencocokkan nama produk dan dapat dihapus',
+    (tester) async {
+      await tester.pumpWidget(
+        buildSearchApp(repository: _FilterTestRepository()),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.enterText(
+        find.byKey(const Key('search-keyword')),
+        'Kopi Banyuatis',
+      );
+      await tester.tap(find.byTooltip('Cari kata kunci'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Kopi Buleleng'), findsOneWidget);
+      expect(find.text('Minuman Buleleng'), findsOneWidget);
+      expect(find.text('Pie Susu Buleleng'), findsNothing);
+
+      await tester.tap(find.byTooltip('Hapus kata kunci'));
+      await tester.pumpAndSettle();
+      final searchContext = tester.element(find.byType(SearchScreen));
+      final provider = Provider.of<SearchProvider>(
+        searchContext,
+        listen: false,
+      );
+      expect(provider.keyword, isEmpty);
+      expect(provider.results, hasLength(7));
+    },
+  );
+
+  testWidgets('filter kategori hanya menampilkan UMKM dengan kategori itu', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      buildSearchApp(repository: _FilterTestRepository()),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Filter pencarian'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('filter-category')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Kerajinan').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Terapkan filter'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Kerajinan Buleleng'), findsOneWidget);
+    expect(find.text('Pie Susu Buleleng'), findsNothing);
+    expect(find.text('Minuman Buleleng'), findsNothing);
+  });
+
+  testWidgets('tombol lokasi memilih kabupaten dari LocationService', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      buildSearchApp(locationService: _GianyarLocationService()),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Gunakan lokasi saya'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Gianyar'), findsOneWidget);
+    expect(find.text('Kerajinan Ubud'), findsOneWidget);
+    expect(find.text('Pie Susu Buleleng'), findsNothing);
   });
 }
 
@@ -176,6 +286,23 @@ class _FilterTestRepository extends FakeUmkmRepository {
       productName: 'Pie Susu Original',
       price: 50000,
     ),
+    _umkm(
+      id: 'craft',
+      name: 'Kerajinan Buleleng',
+      address: 'Jl. Ahmad Yani',
+      productName: 'Tas Rotan Bali',
+      price: 55000,
+      category: 'Kerajinan',
+    ),
+    _umkm(
+      id: 'drink',
+      name: 'Minuman Buleleng',
+      address: 'Jl. Ahmad Yani',
+      productName: 'Kopi Banyuatis',
+      price: 20000,
+      category: 'Minuman',
+      additionalProductNames: ['Teh Herbal'],
+    ),
   ];
 
   @override
@@ -195,12 +322,14 @@ Umkm _umkm({
   required int price,
   int? promoPrice,
   double avgRating = 4.8,
+  String category = 'Makanan',
+  List<String> additionalProductNames = const [],
 }) {
   return Umkm(
     id: id,
     ownerId: 'owner-$id',
     name: name,
-    category: 'Makanan',
+    category: category,
     description: 'Deskripsi $name',
     address: address,
     regency: 'Buleleng',
@@ -215,6 +344,20 @@ Umkm _umkm({
         promoPrice: promoPrice,
         isKhas: true,
       ),
+      for (var index = 0; index < additionalProductNames.length; index++)
+        Product(
+          id: 'product-$id-$index',
+          umkmId: id,
+          umkmName: name,
+          name: additionalProductNames[index],
+          price: price,
+          isKhas: true,
+        ),
     ],
   );
+}
+
+class _GianyarLocationService extends LocationService {
+  @override
+  Future<String> getCurrentRegency() async => 'Gianyar';
 }

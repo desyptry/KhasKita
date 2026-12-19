@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/app_constants.dart';
 import '../../models/search_filter.dart';
 import '../../providers/search_provider.dart';
 
@@ -19,6 +20,7 @@ class _FilterScreenState extends State<FilterScreen> {
   late final TextEditingController _minPriceController;
   late final TextEditingController _maxPriceController;
   double? _minRating;
+  String? _category;
 
   @override
   void initState() {
@@ -33,6 +35,7 @@ class _FilterScreenState extends State<FilterScreen> {
       text: filter.maxPrice?.toString() ?? '',
     );
     _minRating = filter.minRating;
+    _category = context.read<SearchProvider>().category;
   }
 
   @override
@@ -86,6 +89,27 @@ class _FilterScreenState extends State<FilterScreen> {
                   ),
               ],
               onChanged: (rating) => setState(() => _minRating = rating),
+            ),
+            const SizedBox(height: 16),
+            DropdownButtonFormField<String?>(
+              key: const Key('filter-category'),
+              initialValue: _category,
+              decoration: const InputDecoration(
+                labelText: 'Kategori UMKM',
+                border: OutlineInputBorder(),
+              ),
+              items: [
+                const DropdownMenuItem<String?>(
+                  value: null,
+                  child: Text('Semua kategori'),
+                ),
+                for (final category in AppConstants.categories)
+                  DropdownMenuItem<String?>(
+                    value: category,
+                    child: Text(category),
+                  ),
+              ],
+              onChanged: (category) => setState(() => _category = category),
             ),
             const SizedBox(height: 16),
             Row(
@@ -148,6 +172,7 @@ class _FilterScreenState extends State<FilterScreen> {
   void _applyFilter() {
     if (!_formKey.currentState!.validate()) return;
 
+    context.read<SearchProvider>().setCategoryFilter(_category);
     Navigator.pop(
       context,
       SearchFilter(
@@ -161,6 +186,7 @@ class _FilterScreenState extends State<FilterScreen> {
   }
 
   void _resetFilter() {
+    context.read<SearchProvider>().setCategoryFilter(null);
     Navigator.pop(context, const SearchFilter());
   }
 

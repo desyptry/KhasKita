@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import '../../core/app_constants.dart';
 import '../../core/app_routes.dart';
 import '../../models/search_filter.dart';
-import '../../models/umkm.dart';
 import '../../providers/favorite_provider.dart';
 import '../../providers/search_provider.dart';
 import '../../widgets/state_views.dart';
@@ -18,13 +17,24 @@ class SearchScreen extends StatefulWidget {
 }
 
 class _SearchScreenState extends State<SearchScreen> {
+  late final TextEditingController _keywordController;
+
   @override
   void initState() {
     super.initState();
+    _keywordController = TextEditingController(
+      text: context.read<SearchProvider>().keyword,
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<SearchProvider>().loadInitial();
       context.read<FavoriteProvider>().loadFavorites();
     });
+  }
+
+  @override
+  void dispose() {
+    _keywordController.dispose();
+    super.dispose();
   }
 
   @override
@@ -52,33 +62,84 @@ class _SearchScreenState extends State<SearchScreen> {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-            child: DropdownButtonFormField<String>(
-              initialValue: provider.regency,
-              decoration: const InputDecoration(
-                labelText: 'Kabupaten/Kota',
-                border: OutlineInputBorder(),
+            child: TextField(
+              key: const Key('search-keyword'),
+              controller: _keywordController,
+              textInputAction: TextInputAction.search,
+              decoration: InputDecoration(
+                hintText: 'Cari UMKM, produk, atau alamat',
+                prefixIcon: const Icon(Icons.search),
+                border: const OutlineInputBorder(),
+                suffixIcon: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (_keywordController.text.isNotEmpty)
+                      IconButton(
+                        tooltip: 'Hapus kata kunci',
+                        icon: const Icon(Icons.clear),
+                        onPressed: () {
+                          _keywordController.clear();
+                          setState(() {});
+                          context.read<SearchProvider>().searchByKeyword('');
+                        },
+                      ),
+                    IconButton(
+                      tooltip: 'Cari kata kunci',
+                      icon: const Icon(Icons.search),
+                      onPressed: () => context
+                          .read<SearchProvider>()
+                          .searchByKeyword(_keywordController.text),
+                    ),
+                  ],
+                ),
               ),
-              items: [
-                for (final regency in AppConstants.regencies)
-                  DropdownMenuItem(value: regency, child: Text(regency)),
+              onChanged: (_) => setState(() {}),
+              onSubmitted: context.read<SearchProvider>().searchByKeyword,
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            child: Row(
+              children: [
+                Expanded(
+                  child: DropdownButtonFormField<String>(
+                    initialValue: provider.regency,
+                    isExpanded: true,
+                    decoration: const InputDecoration(
+                      labelText: 'Kabupaten/Kota',
+                      prefixIcon: Icon(Icons.location_on_outlined),
+                      border: OutlineInputBorder(),
+                      isDense: true,
+                    ),
+                    items: [
+                      for (final regency in AppConstants.regencies)
+                        DropdownMenuItem(value: regency, child: Text(regency)),
+                    ],
+                    onChanged: (regency) {
+                      if (regency != null) {
+                        context.read<SearchProvider>().search(regency);
+                      }
+                    },
+                  ),
+                ),
+                const SizedBox(width: 4),
+                IconButton(
+                  tooltip: 'Gunakan lokasi saya',
+                  onPressed: provider.isLocating
+                      ? null
+                      : () => _useCurrentLocation(context, provider),
+                  icon: provider.isLocating
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.my_location),
+                ),
               ],
-              onChanged: (regency) {
-                if (regency != null) {
-                  context.read<SearchProvider>().search(regency);
-                }
-              },
             ),
           ),
-          Expanded(
-            child: _buildResults(
-              provider.isLoading,
-              provider.errorMessage,
-              provider.results,
-              provider.search,
-              provider.regency,
-              favoriteProvider,
-            ),
-          ),
+          Expanded(child: _buildResults(context, provider, favoriteProvider)),
         ],
       ),
     );
@@ -93,43 +154,71 @@ class _SearchScreenState extends State<SearchScreen> {
     await context.read<SearchProvider>().applyFilter(selectedFilter);
   }
 
-  Widget _buildResults(
-    bool isLoading,
-    String? errorMessage,
-    List<Umkm> results,
-    Future<void> Function(String) retrySearch,
-    String regency,
-    FavoriteProvider favoriteProvider,
-  ) {
-    if (isLoading) return const LoadingView();
-    if (errorMessage != null) {
-      return ErrorView(
-        message: errorMessage,
-        onRetry: () => retrySearch(regency),
+  Future<void> _useCurrentLocation(
+    BuildContext context,
+    SearchProvider provider,
+  ) async {
+    final success = await provider.useCurrentLocation();
+    if (!success && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            provider.locationError ??
+                provider.errorMessage ??
+                'Lokasi tidak dapat ditentukan',
+          ),
+        ),
       );
     }
-    if (results.isEmpty) {
+  }
+
+  Widget _buildResults(
+    BuildContext context,
+    SearchProvider provider,
+    FavoriteProvider favoriteProvider,
+  ) {
+    if (provider.isLoading) return const LoadingView();
+    if (provider.errorMessage != null) {
+      return ErrorView(
+        message: provider.errorMessage!,
+        onRetry: () => provider.search(provider.regency),
+      );
+    }
+    if (provider.results.isEmpty) {
       return const EmptyView(
         message: 'Belum ada UMKM barang khas di daerah ini',
       );
     }
 
-    return ListView.builder(
-      itemCount: results.length,
-      itemBuilder: (context, index) {
-        final umkm = results[index];
-        return UmkmCard(
-          umkm: umkm,
-          onTap: () => Navigator.pushNamed(
-            context,
-            AppRoutes.umkmDetail,
-            arguments: umkm.id,
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: Text('${provider.results.length} UMKM ditemukan'),
           ),
-          isFavorite: favoriteProvider.isFavorite(umkm.id),
-          onFavoriteTap: () =>
-              _toggleFavorite(context, favoriteProvider, umkm.id),
-        );
-      },
+        ),
+        Expanded(
+          child: ListView.builder(
+            itemCount: provider.results.length,
+            itemBuilder: (context, index) {
+              final umkm = provider.results[index];
+              return UmkmCard(
+                umkm: umkm,
+                onTap: () => Navigator.pushNamed(
+                  context,
+                  AppRoutes.umkmDetail,
+                  arguments: umkm.id,
+                ),
+                isFavorite: favoriteProvider.isFavorite(umkm.id),
+                onFavoriteTap: () =>
+                    _toggleFavorite(context, favoriteProvider, umkm.id),
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 

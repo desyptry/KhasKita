@@ -25,7 +25,7 @@ class _OwnerShellState extends State<OwnerShell> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: _pages[_index],
-      floatingActionButton: const LogoutFab(),
+      // floatingActionButton: const LogoutFab(),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: (i) => setState(() => _index = i),

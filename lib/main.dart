@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-// import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -24,6 +23,10 @@ import 'repositories/product_repository.dart';
 import 'repositories/review_repository.dart';
 import 'repositories/umkm_repository.dart';
 import 'repositories/supabase/supabase_auth_repository.dart';
+import 'repositories/supabase/supabase_umkm_repository.dart';
+import 'repositories/supabase/supabase_product_repository.dart';
+import 'repositories/supabase/supabase_review_repository.dart';
+import 'repositories/supabase/supabase_favorite_repository.dart';
 import 'screens/auth/login_screen.dart';
 import 'screens/auth/register_screen.dart';
 import 'screens/dashboard/umkm_form_screen.dart';
@@ -52,22 +55,21 @@ Future<void> main() async {
     debugPrint("Supabase berhasil diinisialisasi");
   }
 
-  // TODO(T03-T04): ganti Fake* lainnya dengan Supabase* saat sudah tersedia
   final AuthRepository authRepo = useDummy
       ? FakeAuthRepository()
       : SupabaseAuthRepository();
   final UmkmRepository umkmRepo = useDummy
       ? FakeUmkmRepository()
-      : FakeUmkmRepository();
+      : SupabaseUmkmRepository();
   final ProductRepository productRepo = useDummy
       ? FakeProductRepository()
-      : FakeProductRepository();
+      : SupabaseProductRepository();
   final ReviewRepository reviewRepo = useDummy
       ? FakeReviewRepository()
-      : FakeReviewRepository();
+      : SupabaseReviewRepository();
   final FavoriteRepository favoriteRepo = useDummy
       ? FakeFavoriteRepository()
-      : FakeFavoriteRepository();
+      : SupabaseFavoriteRepository();
   final LocationService locationService = LocationService();
 
   runApp(

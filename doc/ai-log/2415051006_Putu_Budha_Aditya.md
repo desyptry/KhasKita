@@ -13,3 +13,8 @@
 * Tindakan Agen: Menambahkan `AuthGate` (`lib/screens/auth/auth_gate.dart`) untuk `checkSession()` dan routing awal sesuai peran; memakai `home: AuthGate()` di `main.dart` dan menghapus `case '/'` (Login dobel); melengkapi `AuthProvider.checkSession()` dan `logout()` (set `user = null`); memastikan `getCurrentUser()` pakai `.maybeSingle()` dan `logout()` memanggil `signOut()` di `SupabaseAuthRepository`; `FakeAuthRepository` mengosongkan `_currentUser` saat logout. Menambahkan `LogoutFab` (`lib/widgets/logout_fab.dart`) dengan dialog konfirmasi dan navigasi ke Login.
 * Verifikasi Mahasiswa: [diisi mahasiswa setelah cek di HP & paham kodenya]
 
+
+## 2026-12-19 | T03-T04 - Supabase Repository (UMKM, Product, Review, Favorite)
+* Prompt Asli: bisakah kamu membuatkan repository supabase untuk masing" ini? berdasarkan abstract class repo nya
+* Tindakan Agen: Membuat `SupabaseUmkmRepository`, `SupabaseProductRepository`, `SupabaseReviewRepository`, `SupabaseFavoriteRepository` di `lib/repositories/supabase/` sesuai kontrak §6 (join `products`/`reviews`/`profiles`, mapping snake_case→camelCase, `avgRating`/`reviewCount` dihitung dari relasi, `uploadProductImage` ke bucket `product-images`, error diterjemahkan ke `AppException` Bahasa Indonesia); mengganti cabang `else` di `main.dart` dari `Fake*` ke `Supabase*`. Menambahkan `grant` + policy `favorites_update_own` untuk `upsert` favorite.
+* Verifikasi Mahasiswa: [diisi mahasiswa setelah cek di HP & paham kodenya]

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../core/app_routes.dart';
 import '../../models/review.dart';
 import '../../models/umkm.dart';
@@ -41,14 +42,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Dashboard'),
-        actions: [
-          if (!dashboard.isLoading && dashboard.myUmkm != null)
-            IconButton(
-              tooltip: 'Ubah UMKM',
-              icon: const Icon(Icons.edit),
-              onPressed: () => _openUmkmForm(dashboard.myUmkm),
-            ),
-        ],
+        // actions: [
+        //   if (!dashboard.isLoading && dashboard.myUmkm != null)
+        //     IconButton(
+        //       tooltip: 'Ubah UMKM',
+        //       icon: const Icon(Icons.edit),
+        //       onPressed: () => _openUmkmForm(dashboard.myUmkm),
+        //     ),
+        // ],
       ),
       body: _buildBody(dashboard),
     );
@@ -71,7 +72,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.storefront_outlined, size: 64, color: Colors.grey),
+              const Icon(
+                Icons.storefront_outlined,
+                size: 64,
+                color: Colors.grey,
+              ),
               const SizedBox(height: 16),
               const Text(
                 'Anda belum memiliki data UMKM.\nBuat profil UMKM untuk mulai berpromosi.',
@@ -199,10 +204,7 @@ class _DashboardReviewTile extends StatelessWidget {
                     style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
-                Text(
-                  date,
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
+                Text(date, style: Theme.of(context).textTheme.bodySmall),
               ],
             ),
             const SizedBox(height: 4),

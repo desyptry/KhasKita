@@ -14,30 +14,29 @@ class ProductListScreen extends StatefulWidget {
 }
 
 class _ProductListScreenState extends State<ProductListScreen> {
+  static const _orange = Color(0xFFF57C00);
+  static const _orangeDark = Color(0xFFE65100);
+  static const _cream = Color(0xFFFFF8F0);
+
   bool _isInitialLoad = true;
 
   @override
   void initState() {
     super.initState();
-    // Muat barang setelah frame pertama agar Provider aman diakses.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _loadProducts();
     });
   }
 
-  // Minta provider memuat ulang barang dan selesaikan indikator awal.
   Future<void> _loadProducts() async {
     await context.read<ProductProvider>().loadProducts();
     if (mounted && _isInitialLoad) {
-      // Ubah state lokal setelah pemuatan pertama selesai.
       setState(() => _isInitialLoad = false);
     }
   }
 
-  // Buka form tambah/edit dan segarkan daftar setelah form berhasil.
   Future<void> _openProductForm(Product? product) async {
     final provider = context.read<ProductProvider>();
-    // Simpan pilihan untuk fallback karena route utama belum meneruskan argumen.
     provider.productToEdit = product;
 
     final changed = await Navigator.pushNamed<bool>(
@@ -47,14 +46,12 @@ class _ProductListScreenState extends State<ProductListScreen> {
     );
 
     if (!mounted) return;
-    // Bersihkan data handoff agar tidak terbawa ke form berikutnya.
     provider.productToEdit = null;
     if (changed == true) {
       await _loadProducts();
     }
   }
 
-  // Minta konfirmasi sebelum memanggil aksi hapus pada provider.
   Future<void> _confirmDelete(Product product) async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -75,7 +72,6 @@ class _ProductListScreenState extends State<ProductListScreen> {
     );
     if (confirmed != true || !mounted) return;
 
-    // Provider menghapus barang dan menyimpan pesan jika terjadi kegagalan.
     final deleted = await context.read<ProductProvider>().deleteProduct(
       product.id,
     );
@@ -95,11 +91,19 @@ class _ProductListScreenState extends State<ProductListScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // Dengarkan perubahan data dan status dari provider.
     final provider = context.watch<ProductProvider>();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Kelola Barang')),
+      backgroundColor: _cream,
+      appBar: AppBar(
+        backgroundColor: _orange,
+        foregroundColor: Colors.white,
+        elevation: 0,
+        title: const Text(
+          'Kelola Barang',
+          style: TextStyle(fontWeight: FontWeight.w600),
+        ),
+      ),
       body: Builder(
         builder: (context) {
           if (_isInitialLoad || provider.isLoading) {
@@ -125,31 +129,57 @@ class _ProductListScreenState extends State<ProductListScreen> {
             itemBuilder: (context, index) {
               final product = provider.products[index];
               return Card(
+                elevation: 2,
+                shadowColor: const Color(0x33F57C00),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
                 child: ListTile(
                   leading: product.imageUrl == null
-                      ? const SizedBox(
+                      ? Container(
                           width: 48,
                           height: 48,
-                          child: Icon(Icons.image_outlined),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFFFE0B2),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: const Icon(
+                            Icons.image_outlined,
+                            color: _orangeDark,
+                          ),
                         )
-                      : Image.network(
-                          product.imageUrl!,
-                          width: 48,
-                          height: 48,
-                          fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) =>
-                              const SizedBox(
-                                width: 48,
-                                height: 48,
-                                child: Icon(Icons.broken_image_outlined),
-                              ),
+                      : ClipRRect(
+                          borderRadius: BorderRadius.circular(10),
+                          child: Image.network(
+                            product.imageUrl!,
+                            width: 48,
+                            height: 48,
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) =>
+                                Container(
+                                  width: 48,
+                                  height: 48,
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFFFE0B2),
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: const Icon(
+                                    Icons.broken_image_outlined,
+                                    color: _orangeDark,
+                                  ),
+                                ),
+                          ),
                         ),
-                  title: Text(product.name),
+                  title: Text(
+                    product.name,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
                   subtitle: Text(
                     product.promoPrice == null
                         ? 'Rp${product.price}'
                         : 'Rp${product.promoPrice} (promo) · '
                               'Harga asli Rp${product.price}',
+                    style: const TextStyle(fontSize: 12),
                   ),
                   trailing: Wrap(
                     spacing: 4,
@@ -158,11 +188,13 @@ class _ProductListScreenState extends State<ProductListScreen> {
                         tooltip: 'Edit barang',
                         onPressed: () => _openProductForm(product),
                         icon: const Icon(Icons.edit_outlined),
+                        color: _orangeDark,
                       ),
                       IconButton(
                         tooltip: 'Hapus barang',
                         onPressed: () => _confirmDelete(product),
                         icon: const Icon(Icons.delete_outline),
+                        color: Colors.red,
                       ),
                     ],
                   ),
@@ -178,6 +210,8 @@ class _ProductListScreenState extends State<ProductListScreen> {
               provider.errorMessage != null
           ? null
           : FloatingActionButton(
+              backgroundColor: _orange,
+              foregroundColor: Colors.white,
               onPressed: () => _openProductForm(null),
               tooltip: 'Tambah barang',
               child: const Icon(Icons.add),

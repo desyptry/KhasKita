@@ -6,7 +6,6 @@ import '../home/home_screen.dart';
 import '../my_review/my_review_screen.dart';
 import '../profile/profile_screen.dart';
 import '../search/search_screen.dart';
-import '../../widgets/logout_fab.dart';
 
 class UserShell extends StatefulWidget {
   const UserShell({super.key});

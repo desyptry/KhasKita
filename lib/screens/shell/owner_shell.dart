@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../dashboard/dashboard_screen.dart';
 import '../product/product_list_screen.dart';
 import '../profile/profile_screen.dart';
-import '../../widgets/logout_fab.dart';
 
 class OwnerShell extends StatefulWidget {
   const OwnerShell({super.key});

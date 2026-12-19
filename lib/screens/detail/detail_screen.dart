@@ -19,6 +19,10 @@ class DetailScreen extends StatefulWidget {
 }
 
 class _DetailScreenState extends State<DetailScreen> {
+  static const _orange = Color(0xFFF57C00);
+  static const _orangeDark = Color(0xFFE65100);
+  static const _cream = Color(0xFFFFF8F0);
+
   @override
   void initState() {
     super.initState();
@@ -43,11 +47,16 @@ class _DetailScreenState extends State<DetailScreen> {
     final favoriteProvider = context.watch<FavoriteProvider>();
 
     return Scaffold(
+      backgroundColor: _cream,
       appBar: AppBar(
+        backgroundColor: _orange,
+        foregroundColor: Colors.white,
+        elevation: 0,
         title: Text(
           provider.umkm?.name ?? 'Detail UMKM',
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontWeight: FontWeight.w600),
         ),
         actions: [
           IconButton(
@@ -60,8 +69,8 @@ class _DetailScreenState extends State<DetailScreen> {
                   ? Icons.favorite
                   : Icons.favorite_border,
               color: favoriteProvider.isFavorite(widget.umkmId)
-                  ? Theme.of(context).colorScheme.error
-                  : null,
+                  ? Colors.red.shade300
+                  : Colors.white,
             ),
           ),
         ],
@@ -85,6 +94,7 @@ class _DetailScreenState extends State<DetailScreen> {
     }
 
     return RefreshIndicator(
+      color: _orange,
       onRefresh: () => provider.loadDetail(widget.umkmId),
       child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
@@ -123,10 +133,21 @@ class _DetailScreenState extends State<DetailScreen> {
             const SizedBox(height: 16),
             SizedBox(
               width: double.infinity,
+              height: 48,
               child: FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  backgroundColor: _orange,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
                 onPressed: _openReviewForm,
                 icon: const Icon(Icons.rate_review_outlined),
-                label: const Text('Tulis ulasan'),
+                label: const Text(
+                  'Tulis ulasan',
+                  style: TextStyle(fontWeight: FontWeight.w600),
+                ),
               ),
             ),
           ],
@@ -136,18 +157,23 @@ class _DetailScreenState extends State<DetailScreen> {
   }
 
   Widget _buildHero(BuildContext context, Umkm umkm) {
-    final colors = Theme.of(context).colorScheme;
-
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [colors.primary, colors.tertiary],
+        gradient: const LinearGradient(
+          colors: [Color(0xFFFF9800), Color(0xFFE65100)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(24),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x33F57C00),
+            blurRadius: 12,
+            offset: Offset(0, 6),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -162,9 +188,10 @@ class _DetailScreenState extends State<DetailScreen> {
                     Text(
                       umkm.category.toUpperCase(),
                       style: TextStyle(
-                        color: colors.onPrimary.withValues(alpha: 0.8),
+                        color: Colors.white.withValues(alpha: 0.85),
                         letterSpacing: 1.2,
                         fontWeight: FontWeight.w600,
+                        fontSize: 12,
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -172,7 +199,7 @@ class _DetailScreenState extends State<DetailScreen> {
                       umkm.name,
                       style: Theme.of(context).textTheme.headlineSmall
                           ?.copyWith(
-                            color: colors.onPrimary,
+                            color: Colors.white,
                             fontWeight: FontWeight.bold,
                           ),
                     ),
@@ -182,10 +209,10 @@ class _DetailScreenState extends State<DetailScreen> {
               const SizedBox(width: 12),
               CircleAvatar(
                 radius: 28,
-                backgroundColor: colors.onPrimary.withValues(alpha: 0.18),
-                child: Icon(
+                backgroundColor: Colors.white.withValues(alpha: 0.2),
+                child: const Icon(
                   Icons.storefront_rounded,
-                  color: colors.onPrimary,
+                  color: Colors.white,
                   size: 30,
                 ),
               ),
@@ -198,8 +225,8 @@ class _DetailScreenState extends State<DetailScreen> {
               const SizedBox(width: 4),
               Text(
                 umkm.avgRating.toStringAsFixed(1),
-                style: TextStyle(
-                  color: colors.onPrimary,
+                style: const TextStyle(
+                  color: Colors.white,
                   fontWeight: FontWeight.bold,
                   fontSize: 16,
                 ),
@@ -207,9 +234,7 @@ class _DetailScreenState extends State<DetailScreen> {
               const SizedBox(width: 6),
               Text(
                 '• ${umkm.reviewCount} ulasan',
-                style: TextStyle(
-                  color: colors.onPrimary.withValues(alpha: 0.8),
-                ),
+                style: TextStyle(color: Colors.white.withValues(alpha: 0.85)),
               ),
             ],
           ),
@@ -218,7 +243,7 @@ class _DetailScreenState extends State<DetailScreen> {
             Text(
               umkm.description,
               style: TextStyle(
-                color: colors.onPrimary.withValues(alpha: 0.92),
+                color: Colors.white.withValues(alpha: 0.92),
                 height: 1.4,
               ),
             ),
@@ -231,23 +256,34 @@ class _DetailScreenState extends State<DetailScreen> {
   Widget _buildAddressCard(BuildContext context, Umkm umkm) {
     return Card(
       margin: EdgeInsets.zero,
+      elevation: 2,
+      shadowColor: const Color(0x33F57C00),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Row(
           children: [
-            CircleAvatar(
-              backgroundColor: Theme.of(context).colorScheme.primaryContainer,
-              child: Icon(
-                Icons.location_on_outlined,
-                color: Theme.of(context).colorScheme.onPrimaryContainer,
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFE0B2),
+                borderRadius: BorderRadius.circular(12),
               ),
+              child: const Icon(Icons.location_on_outlined, color: _orangeDark),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Alamat', style: Theme.of(context).textTheme.labelLarge),
+                  Text(
+                    'Alamat',
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      color: _orangeDark,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                   const SizedBox(height: 4),
                   Text('${umkm.address}, ${umkm.regency}'),
                 ],
@@ -293,7 +329,13 @@ class _SectionTitle extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: Text(title, style: Theme.of(context).textTheme.titleLarge),
+          child: Text(
+            title,
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.bold,
+              color: const Color(0xFFE65100),
+            ),
+          ),
         ),
         trailing,
       ],
@@ -312,10 +354,14 @@ class _SectionMessage extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerLow,
+        color: const Color(0xFFFFE0B2).withValues(alpha: 0.45),
         borderRadius: BorderRadius.circular(16),
       ),
-      child: Text(message, textAlign: TextAlign.center),
+      child: Text(
+        message,
+        textAlign: TextAlign.center,
+        style: const TextStyle(color: Color(0xFF8D4E00)),
+      ),
     );
   }
 }
@@ -327,10 +373,11 @@ class _ProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
+      elevation: 2,
+      shadowColor: const Color(0x33F57C00),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: Row(
@@ -343,7 +390,8 @@ class _ProductCard extends StatelessWidget {
                 children: [
                   Text(
                     product.name,
-                    style: Theme.of(context).textTheme.titleSmall,
+                    style: Theme.of(context).textTheme.titleSmall
+                        ?.copyWith(fontWeight: FontWeight.w600),
                   ),
                   if (product.isKhas) ...[
                     const SizedBox(height: 5),
@@ -353,13 +401,16 @@ class _ProductCard extends StatelessWidget {
                         vertical: 3,
                       ),
                       decoration: BoxDecoration(
-                        color: colors.secondaryContainer,
+                        color: const Color(0xFFFFE0B2),
                         borderRadius: BorderRadius.circular(20),
                       ),
-                      child: Text(
+                      child: const Text(
                         'Khas daerah',
-                        style: Theme.of(context).textTheme.labelSmall
-                            ?.copyWith(color: colors.onSecondaryContainer),
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFFE65100),
+                        ),
                       ),
                     ),
                   ],
@@ -388,12 +439,12 @@ class _ProductImage extends StatelessWidget {
         width: 76,
         height: 76,
         decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.primaryContainer,
+          color: const Color(0xFFFFE0B2),
           borderRadius: BorderRadius.circular(14),
         ),
-        child: Icon(
+        child: const Icon(
           Icons.restaurant_rounded,
-          color: Theme.of(context).colorScheme.onPrimaryContainer,
+          color: Color(0xFFE65100),
           size: 32,
         ),
       );
@@ -409,10 +460,10 @@ class _ProductImage extends StatelessWidget {
         errorBuilder: (_, _, _) => Container(
           width: 76,
           height: 76,
-          color: Theme.of(context).colorScheme.primaryContainer,
-          child: Icon(
+          color: const Color(0xFFFFE0B2),
+          child: const Icon(
             Icons.broken_image_outlined,
-            color: Theme.of(context).colorScheme.onPrimaryContainer,
+            color: Color(0xFFE65100),
           ),
         ),
       ),
@@ -428,22 +479,41 @@ class _ProductPrice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final promoPrice = product.promoPrice;
-    if (promoPrice == null) return Text('Rp ${product.price}');
+    if (promoPrice == null) {
+      return Text(
+        'Rp ${product.price}',
+        style: const TextStyle(
+          fontWeight: FontWeight.w600,
+          color: Color(0xFFE65100),
+        ),
+      );
+    }
 
     return Wrap(
       spacing: 8,
       runSpacing: 2,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         Text(
           'Rp ${product.price}',
-          style: Theme.of(context).textTheme.bodySmall
-              ?.copyWith(decoration: TextDecoration.lineThrough),
+          style: const TextStyle(
+            fontSize: 12,
+            decoration: TextDecoration.lineThrough,
+            color: Colors.brown,
+          ),
         ),
-        Text(
-          'Rp $promoPrice',
-          style: Theme.of(context).textTheme.titleSmall?.copyWith(
-            color: Theme.of(context).colorScheme.primary,
-            fontWeight: FontWeight.bold,
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+          decoration: BoxDecoration(
+            color: const Color(0xFFFFE0B2),
+            borderRadius: BorderRadius.circular(6),
+          ),
+          child: Text(
+            'Rp $promoPrice',
+            style: const TextStyle(
+              fontWeight: FontWeight.bold,
+              color: Color(0xFFE65100),
+            ),
           ),
         ),
       ],
@@ -460,6 +530,9 @@ class _ReviewCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
+      elevation: 2,
+      shadowColor: const Color(0x33F57C00),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: Padding(
         padding: const EdgeInsets.all(14),
         child: Column(
@@ -469,17 +542,23 @@ class _ReviewCard extends StatelessWidget {
               children: [
                 CircleAvatar(
                   radius: 18,
+                  backgroundColor: const Color(0xFFFFE0B2),
                   child: Text(
                     review.userName.isEmpty
                         ? '?'
                         : review.userName.substring(0, 1).toUpperCase(),
+                    style: const TextStyle(
+                      color: Color(0xFFE65100),
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     review.userName,
-                    style: Theme.of(context).textTheme.titleSmall,
+                    style: Theme.of(context).textTheme.titleSmall
+                        ?.copyWith(fontWeight: FontWeight.w600),
                   ),
                 ),
                 Text(

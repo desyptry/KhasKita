@@ -17,6 +17,10 @@ class SearchScreen extends StatefulWidget {
 }
 
 class _SearchScreenState extends State<SearchScreen> {
+  static const _orange = Color(0xFFF57C00);
+  static const _orangeDark = Color(0xFFE65100);
+  static const _cream = Color(0xFFFFF8F0);
+
   late final TextEditingController _keywordController;
 
   @override
@@ -43,8 +47,15 @@ class _SearchScreenState extends State<SearchScreen> {
     final favoriteProvider = context.watch<FavoriteProvider>();
 
     return Scaffold(
+      backgroundColor: _cream,
       appBar: AppBar(
-        title: const Text('Pencarian'),
+        backgroundColor: _orange,
+        foregroundColor: Colors.white,
+        elevation: 0,
+        title: const Text(
+          'Pencarian',
+          style: TextStyle(fontWeight: FontWeight.w600),
+        ),
         actions: [
           IconButton(
             tooltip: 'Favorit',
@@ -60,45 +71,58 @@ class _SearchScreenState extends State<SearchScreen> {
       ),
       body: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-            child: TextField(
-              key: const Key('search-keyword'),
-              controller: _keywordController,
-              textInputAction: TextInputAction.search,
-              decoration: InputDecoration(
-                hintText: 'Cari UMKM, produk, atau alamat',
-                prefixIcon: const Icon(Icons.search),
-                border: const OutlineInputBorder(),
-                suffixIcon: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (_keywordController.text.isNotEmpty)
-                      IconButton(
-                        tooltip: 'Hapus kata kunci',
-                        icon: const Icon(Icons.clear),
-                        onPressed: () {
-                          _keywordController.clear();
-                          setState(() {});
-                          context.read<SearchProvider>().searchByKeyword('');
-                        },
-                      ),
-                    IconButton(
-                      tooltip: 'Cari kata kunci',
-                      icon: const Icon(Icons.search),
-                      onPressed: () => context
-                          .read<SearchProvider>()
-                          .searchByKeyword(_keywordController.text),
+          Container(
+            color: _orange,
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+            child: Card(
+              elevation: 2,
+              shadowColor: const Color(0x33F57C00),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: TextField(
+                  key: const Key('search-keyword'),
+                  controller: _keywordController,
+                  textInputAction: TextInputAction.search,
+                  decoration: InputDecoration(
+                    hintText: 'Cari UMKM, produk, atau alamat',
+                    prefixIcon: const Icon(Icons.search),
+                    border: InputBorder.none,
+                    suffixIcon: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (_keywordController.text.isNotEmpty)
+                          IconButton(
+                            tooltip: 'Hapus kata kunci',
+                            icon: const Icon(Icons.clear),
+                            onPressed: () {
+                              _keywordController.clear();
+                              setState(() {});
+                              context.read<SearchProvider>().searchByKeyword(
+                                '',
+                              );
+                            },
+                          ),
+                        IconButton(
+                          tooltip: 'Cari kata kunci',
+                          icon: const Icon(Icons.search),
+                          onPressed: () => context
+                              .read<SearchProvider>()
+                              .searchByKeyword(_keywordController.text),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
+                  onChanged: (_) => setState(() {}),
+                  onSubmitted: context.read<SearchProvider>().searchByKeyword,
                 ),
               ),
-              onChanged: (_) => setState(() {}),
-              onSubmitted: context.read<SearchProvider>().searchByKeyword,
             ),
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
             child: Row(
               children: [
                 Expanded(
@@ -122,19 +146,26 @@ class _SearchScreenState extends State<SearchScreen> {
                     },
                   ),
                 ),
-                const SizedBox(width: 4),
-                IconButton(
-                  tooltip: 'Gunakan lokasi saya',
-                  onPressed: provider.isLocating
-                      ? null
-                      : () => _useCurrentLocation(context, provider),
-                  icon: provider.isLocating
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.my_location),
+                const SizedBox(width: 8),
+                Container(
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFE0B2),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: IconButton(
+                    tooltip: 'Gunakan lokasi saya',
+                    color: _orangeDark,
+                    onPressed: provider.isLocating
+                        ? null
+                        : () => _useCurrentLocation(context, provider),
+                    icon: provider.isLocating
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.my_location),
+                  ),
                 ),
               ],
             ),
@@ -193,14 +224,28 @@ class _SearchScreenState extends State<SearchScreen> {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: Text('${provider.results.length} UMKM ditemukan'),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+          child: Row(
+            children: [
+              const Icon(
+                Icons.storefront_outlined,
+                size: 18,
+                color: _orangeDark,
+              ),
+              const SizedBox(width: 6),
+              Text(
+                '${provider.results.length} UMKM ditemukan',
+                style: const TextStyle(
+                  fontWeight: FontWeight.w600,
+                  color: _orangeDark,
+                ),
+              ),
+            ],
           ),
         ),
         Expanded(
           child: ListView.builder(
+            padding: const EdgeInsets.only(bottom: 16),
             itemCount: provider.results.length,
             itemBuilder: (context, index) {
               final umkm = provider.results[index];

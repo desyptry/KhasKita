@@ -17,6 +17,10 @@ class ProductFormScreen extends StatefulWidget {
 }
 
 class _ProductFormScreenState extends State<ProductFormScreen> {
+  static const _orange = Color(0xFFF57C00);
+  static const _orangeDark = Color(0xFFE65100);
+  static const _cream = Color(0xFFFFF8F0);
+
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _priceController = TextEditingController();
@@ -36,13 +40,11 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
     if (_initialized) return;
     _initialized = true;
 
-    // Ambil produk edit dari route, constructor, atau handoff provider.
     final routeArgument = ModalRoute.of(context)?.settings.arguments;
     final provider = context.read<ProductProvider>();
     _product =
         widget.product ??
         (routeArgument is Product ? routeArgument : provider.productToEdit);
-    // Bersihkan handoff dan isi field dengan data produk jika mode edit.
     provider.productToEdit = null;
     _nameController.text = _product?.name ?? '';
     _priceController.text = _product?.price.toString() ?? '';
@@ -53,14 +55,12 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
 
   @override
   void dispose() {
-    // Lepaskan controller ketika screen form ditutup.
     _nameController.dispose();
     _priceController.dispose();
     _promoPriceController.dispose();
     super.dispose();
   }
 
-  // Pilih foto dari kamera atau galeri lalu tampilkan pratinjaunya.
   Future<void> _pickImage(ImageSource source) async {
     try {
       final image = await _imagePicker.pickImage(
@@ -71,20 +71,17 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
 
       final bytes = await image.readAsBytes();
       if (!mounted) return;
-      // Simpan file terpilih dan byte gambar untuk pratinjau.
       setState(() {
         _selectedImage = image;
         _selectedImageBytes = bytes;
       });
     } catch (e) {
       if (!mounted) return;
-      // Tampilkan kegagalan pemilihan foto kepada pengguna.
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text('Gagal memilih foto: $e')));
     }
   }
 
-  // Pastikan harga asli diisi sebagai angka positif.
   String? _validatePrice(String? value) {
     final price = int.tryParse(value?.trim() ?? '');
     if (value == null || value.trim().isEmpty) {
@@ -95,7 +92,6 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
     return null;
   }
 
-  // Harga promo boleh kosong, tetapi jika diisi harus angka positif di bawah harga asli.
   String? _validatePromoPrice(String? value) {
     if (value == null || value.trim().isEmpty) return null;
 
@@ -110,12 +106,9 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
     return null;
   }
 
-  // Validasi field, bentuk Product, lalu minta provider menyimpannya.
   Future<void> _saveProduct() async {
-    // Hentikan penyimpanan jika ada field yang tidak valid.
     if (!_formKey.currentState!.validate()) return;
 
-    // Ambil state UMKM dan aksi simpan dari provider.
     final provider = context.read<ProductProvider>();
     final umkm = provider.myUmkm;
     if (_product == null && umkm == null) {
@@ -125,7 +118,6 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
       return;
     }
 
-    // Pertahankan identitas dan URL lama saat mengedit produk.
     final product = Product(
       id: _product?.id ?? '',
       umkmId: _product?.umkmId ?? umkm!.id,
@@ -139,7 +131,6 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
       isKhas: _isKhas,
     );
 
-    // Provider mengunggah foto (jika ada) dan memilih create atau update.
     final saved = await provider.saveProduct(
       product,
       imagePath: _selectedImage?.path,
@@ -147,10 +138,8 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
     if (!mounted) return;
 
     if (saved) {
-      // Beri tahu daftar barang bahwa penyimpanan berhasil.
       Navigator.pop(context, true);
     } else {
-      // Tampilkan pesan gagal yang disimpan provider.
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(provider.errorMessage ?? 'Barang gagal disimpan'),
@@ -159,7 +148,6 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
     }
   }
 
-  // Tampilkan foto baru, foto tersimpan, atau ikon pengganti.
   Widget _buildImagePreview() {
     if (_selectedImageBytes != null) {
       return Image.memory(
@@ -177,34 +165,48 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
         fit: BoxFit.cover,
         errorBuilder: (context, error, stackTrace) => const SizedBox(
           height: 190,
-          child: Center(child: Icon(Icons.broken_image_outlined, size: 48)),
+          child: Center(
+            child: Icon(
+              Icons.broken_image_outlined,
+              size: 48,
+              color: _orangeDark,
+            ),
+          ),
         ),
       );
     }
     return const SizedBox(
       height: 190,
-      child: Center(child: Icon(Icons.image_outlined, size: 48)),
+      child: Center(
+        child: Icon(Icons.image_outlined, size: 48, color: _orangeDark),
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    // Dengarkan loading provider untuk menonaktifkan aksi selama penyimpanan.
     final provider = context.watch<ProductProvider>();
 
     return Scaffold(
+      backgroundColor: _cream,
       appBar: AppBar(
-        title: Text(_product == null ? 'Tambah Barang' : 'Edit Barang'),
+        backgroundColor: _orange,
+        foregroundColor: Colors.white,
+        elevation: 0,
+        title: Text(
+          _product == null ? 'Tambah Barang' : 'Edit Barang',
+          style: const TextStyle(fontWeight: FontWeight.w600),
+        ),
       ),
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
           children: [
             ClipRRect(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(16),
               child: ColoredBox(
-                color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                color: const Color(0xFFFFE0B2),
                 child: _buildImagePreview(),
               ),
             ),
@@ -214,6 +216,13 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
               runSpacing: 8,
               children: [
                 OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: _orangeDark,
+                    side: const BorderSide(color: _orangeDark),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
                   onPressed: provider.isLoading
                       ? null
                       : () => _pickImage(ImageSource.camera),
@@ -221,6 +230,13 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                   label: const Text('Kamera'),
                 ),
                 OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: _orangeDark,
+                    side: const BorderSide(color: _orangeDark),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
                   onPressed: provider.isLoading
                       ? null
                       : () => _pickImage(ImageSource.gallery),
@@ -234,6 +250,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
               controller: _nameController,
               decoration: const InputDecoration(
                 labelText: 'Nama barang',
+                prefixIcon: Icon(Icons.label_outline),
                 border: OutlineInputBorder(),
               ),
               textCapitalization: TextCapitalization.words,
@@ -246,6 +263,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
               controller: _priceController,
               decoration: const InputDecoration(
                 labelText: 'Harga asli (Rp)',
+                prefixIcon: Icon(Icons.payments_outlined),
                 border: OutlineInputBorder(),
               ),
               keyboardType: TextInputType.number,
@@ -256,6 +274,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
               controller: _promoPriceController,
               decoration: const InputDecoration(
                 labelText: 'Harga promo (opsional)',
+                prefixIcon: Icon(Icons.local_offer_outlined),
                 border: OutlineInputBorder(),
               ),
               keyboardType: TextInputType.number,
@@ -266,7 +285,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
               contentPadding: EdgeInsets.zero,
               title: const Text('Tandai sebagai barang khas'),
               value: _isKhas,
-              // Perubahan centang memperbarui state barang khas.
+              activeColor: _orange,
               onChanged: provider.isLoading
                   ? null
                   : (value) => setState(() => _isKhas = value ?? false),
@@ -275,14 +294,30 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
             SizedBox(
               height: 48,
               child: FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: _orange,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
                 onPressed: provider.isLoading ? null : _saveProduct,
                 child: provider.isLoading
                     ? const SizedBox(
                         width: 20,
                         height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
                       )
-                    : const Text('Simpan'),
+                    : const Text(
+                        'Simpan',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
               ),
             ),
           ],

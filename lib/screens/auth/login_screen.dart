@@ -13,7 +13,7 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _emailCtrl = TextEditingController(text: 'user@demo.com');
+  final _emailCtrl = TextEditingController(text: 'user@gmail.com');
   final _passwordCtrl = TextEditingController(text: '123456');
 
   @override

@@ -8,8 +8,8 @@ class UmkmCard extends StatelessWidget {
     super.key,
     required this.umkm,
     required this.onTap,
-    required this.isFavorite,
-    required this.onFavoriteTap,
+    this.isFavorite = false,
+    this.onFavoriteTap,
   });
 
   final Umkm umkm;
